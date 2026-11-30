@@ -197,6 +197,13 @@ svg text{font-family:inherit}
 .pill{display:inline-block;white-space:nowrap;flex:none;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;background:#FDECEA;color:#C62828}
 .pill.ok{background:#E8F5E9;color:#2E7D32}
 .pill.mid{background:#FFF4E0;color:#B26A00}
+#novf{position:fixed;z-index:9998;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35));animation:novf .9s ease-in-out infinite alternate}
+@keyframes novf{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.novf-box{background:var(--rojo);color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;text-align:center}
+.novf-box small{opacity:.8;font-size:11px}
+.novf-arrow{position:absolute;bottom:-10px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:10px solid var(--rojo)}
+nav button.pulso{color:var(--rojo);animation:pulso 1s ease-in-out infinite}
+@keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 #nov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .nov-box{background:#fff;border-radius:18px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
 .nov-ic{width:52px;height:52px;border-radius:50%;background:var(--rojo);color:#fff;font-size:28px;line-height:52px;margin:0 auto 10px;font-weight:900}
@@ -304,7 +311,24 @@ function mostrarNovedades(){
     <ul>${NOVEDADES.map(n=>`<li>${n}</li>`).join('')}</ul>
     <button id="nov-ok" type="button">Entendido</button></div>`;
   document.body.appendChild(el); document.body.style.overflow='hidden';
-  document.getElementById('nov-ok').onclick=()=>{ try{ localStorage.setItem('vx_nov',NOV_VERSION); }catch(e){} el.remove(); document.body.style.overflow=''; };
+  document.getElementById('nov-ok').onclick=()=>{ try{ localStorage.setItem('vx_nov',NOV_VERSION); localStorage.setItem('vx_nov_flecha',NOV_VERSION); }catch(e){} el.remove(); document.body.style.overflow=''; mostrarFlecha(); };
+}
+// Globo con flecha señalando la pestaña nueva; se muestra una vez, cuando la barra de Ventas está visible
+const NOV_FLECHA = {sel:'#nb-obj', texto:'Aquí está la nueva pestaña <b>Objetivos</b>'};
+function mostrarFlecha(){
+  let pend=null; try{ pend=localStorage.getItem('vx_nov_flecha'); }catch(e){}
+  if(pend!==NOV_VERSION||document.getElementById('novf')) return;
+  const btn=document.querySelector(NOV_FLECHA.sel); if(!btn||btn.offsetParent===null||modo!=='ventas') return;
+  const r=btn.getBoundingClientRect();
+  const g=document.createElement('div'); g.id='novf'; g.innerHTML=`<div class="novf-box">${NOV_FLECHA.texto}<br><small>toca para cerrar</small></div><div class="novf-arrow"></div>`;
+  document.body.appendChild(g);
+  const cx=r.left+r.width/2; g.style.bottom=(window.innerHeight-r.top+6)+'px';
+  const box=g.querySelector('.novf-box'); const w=Math.min(250,window.innerWidth-24); box.style.width=w+'px';
+  let left=cx-w/2; left=Math.max(12,Math.min(left,window.innerWidth-w-12)); g.style.left=left+'px';
+  g.querySelector('.novf-arrow').style.left=(cx-left-10)+'px';
+  const fin=()=>{ try{ localStorage.removeItem('vx_nov_flecha'); }catch(e){} g.remove(); btn.classList.remove('pulso'); };
+  btn.classList.add('pulso'); g.onclick=fin; btn.addEventListener('click',fin,{once:true}); setTimeout(fin,12000);
+
 }
 
 // ---------- formato ----------
@@ -430,6 +454,7 @@ function setModo(m){
   const v = navAct ? navAct.dataset.v : (m==='ventas'?'hoy':'pres');
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   window.scrollTo({top:0});
+  if(m==='ventas') setTimeout(mostrarFlecha,250);
 }
 function menuAbrir(a){ document.body.classList.toggle('menu-open',a); }
 document.getElementById('btn-menu').onclick=()=>menuAbrir(true);
