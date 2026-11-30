@@ -197,11 +197,13 @@ svg text{font-family:inherit}
 .pill{display:inline-block;white-space:nowrap;flex:none;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;background:#FDECEA;color:#C62828}
 .pill.ok{background:#E8F5E9;color:#2E7D32}
 .pill.mid{background:#FFF4E0;color:#B26A00}
-.card.nov{border:2px solid var(--rojo);background:#FFF8F6}
-.card.nov h2{color:var(--rojo)}
-.card.nov ul{margin:6px 0 10px 18px;padding:0;font-size:13px;line-height:1.45}
-.card.nov li{margin:4px 0}
-.card.nov button{width:100%;border:0;border-radius:10px;padding:11px;background:var(--rojo);color:#fff;font:inherit;font-weight:800;font-size:14px}
+#nov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.nov-box{background:#fff;border-radius:18px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
+.nov-ic{width:52px;height:52px;border-radius:50%;background:var(--rojo);color:#fff;font-size:28px;line-height:52px;margin:0 auto 10px;font-weight:900}
+.nov-box h3{margin:0 0 10px;font-size:18px;color:var(--rojo);letter-spacing:.02em}
+.nov-box ul{text-align:left;margin:0 0 16px 18px;padding:0;font-size:14px;line-height:1.45;color:#2b2b2b}
+.nov-box li{margin:6px 0}
+.nov-box button{width:100%;border:0;border-radius:12px;padding:13px;background:var(--rojo);color:#fff;font:inherit;font-weight:800;font-size:15px}
 .desg{margin:6px 0 10px;border-top:1px solid #EADFCB}
 .desg div{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid #EADFCB;font-size:13px;color:var(--gris)}
 .desg div b{font-weight:600;color:#2b2b2b}
@@ -287,22 +289,22 @@ nav button.on{color:var(--rojo)}
 const ARCHIVO = 'datos.enc.json';           // generado por publicar_ventas.py
 const KEY_PIN = 'vx_pin';
 let D = null;
-// ---- Aviso de novedades: se muestra una sola vez por versión (hasta que el usuario lo cierra) ----
+// ---- Aviso de novedades: ventana que se sobrepone a todo, una sola vez por versión ----
 const NOV_VERSION = '2026-11-30';
 const NOVEDADES = [
-  'Nueva pestaña <b>Objetivos</b>: avance del objetivo mensual de Cotija (Cedis, Mercantil y top 10 clientes).',
+  'Nueva pestaña <b>Objetivos</b>: avance del objetivo mensual de Cotija (Cedis, Mercantil y top 10 clientes), con selector de mes.',
   'En <b>Hoy</b>, <b>Ayer</b> y <b>Acumulado</b> ahora se ve la venta bruta, las notas de crédito y la venta neta por separado.',
 ];
-function novedadesHTML(){
+function mostrarNovedades(){
   let visto=null; try{ visto=localStorage.getItem('vx_nov'); }catch(e){}
-  if(visto===NOV_VERSION||!NOVEDADES.length) return '';
-  return `<div class="card nov" id="nov"><h2>La app se actualizó</h2>
+  if(visto===NOV_VERSION||!NOVEDADES.length||document.getElementById('nov')) return;
+  const el=document.createElement('div'); el.id='nov';
+  el.innerHTML=`<div class="nov-box" role="dialog" aria-modal="true">
+    <div class="nov-ic">↻</div><h3>La app se actualizó</h3>
     <ul>${NOVEDADES.map(n=>`<li>${n}</li>`).join('')}</ul>
     <button id="nov-ok" type="button">Entendido</button></div>`;
-}
-function wireNovedades(){
-  const b=document.getElementById('nov-ok'); if(!b) return;
-  b.addEventListener('click',()=>{ try{ localStorage.setItem('vx_nov',NOV_VERSION); }catch(e){} const c=document.getElementById('nov'); if(c) c.remove(); });
+  document.body.appendChild(el); document.body.style.overflow='hidden';
+  document.getElementById('nov-ok').onclick=()=>{ try{ localStorage.setItem('vx_nov',NOV_VERSION); }catch(e){} el.remove(); document.body.style.overflow=''; };
 }
 
 // ---------- formato ----------
@@ -377,6 +379,7 @@ async function entrar(pin){
     document.getElementById('pin').style.display='none';
     document.getElementById('app').style.display='block';
     render();
+    mostrarNovedades();
   }catch(e){
     buf=''; pintar(); dots.classList.add('err'); setTimeout(()=>dots.classList.remove('err'),400);
     pinmsg.textContent= e.pin ? 'PIN incorrecto' : e.message;
@@ -1103,7 +1106,7 @@ function pillCum(p,e){ if(p==null) return '<span class="pill mid">s/obj</span>';
 function barraObj(real,obj,esperado){
   const p=obj>0?Math.min(1.3,real/obj):0, e=Math.min(1,esperado||0);
   return `<div class="ob"><div class="tr"><i class="${p>=e?'ok':''}" style="width:${Math.min(100,p*100)}%"></i>${e>0?`<em style="left:${e*100}%"></em>`:''}</div>
-  <div class="lb"><span>${fNum.format(Math.round(real))} de ${fNum.format(Math.round(obj))} pz</span><span>${e>0?'esperado al día: '+fNum.format(Math.round(e*100))+' %':''}</span></div></div>`;
+  <div class="lb"><span>${fNum.format(Math.round(real))} de ${fNum.format(Math.round(obj))} pz</span><span>${e>0&&e<1?'esperado al día: '+fNum.format(Math.round(e*100))+' %':''}</span></div></div>`;
 }
 function cardObj(B, O, esperado){
   const cum=pctCum(B.realPz,B.objPz), faltan=Math.max(0,B.objPz-B.realPz), diasRest=Math.max(0,O.diasHabiles-O.diasTranscurridos);
@@ -1111,7 +1114,7 @@ function cardObj(B, O, esperado){
   return `<div class="card">
     <h2>${esc(B.nombre)} · objetivo ${fNum.format(B.objPz)} pz</h2>
     <div class="big num" style="font-size:38px;color:${cum>=esperado?'#2E7D32':'var(--rojo)'}">${cum==null?'—':fNum.format(Math.round(cum*100))+' %'}</div>
-    <div class="sub">cumplimiento en piezas · esperado al día ${fNum.format(Math.round(esperado*100))} %</div>
+    <div class="sub">cumplimiento en piezas${O.cerrado?'':' · esperado al día '+fNum.format(Math.round(esperado*100))+' %'}</div>
     ${barraObj(B.realPz,B.objPz,esperado)}
     <div class="grid2" style="margin-top:12px">
       <div class="kpi"><div class="v num">${fNum.format(Math.round(B.realKg))} kg</div><div class="l">kilos vendidos</div></div>
@@ -1121,42 +1124,46 @@ function cardObj(B, O, esperado){
     </div>
   </div>`;
 }
+let objMesSel=null;
+function objMeses(){ return Object.keys((D.objetivos&&D.objetivos.meses)||{}).sort(); }
 function vObj(){
-  const O=D.objetivos; if(!O||!O.bloques) return '<div class="card"><div class="empty">Sin objetivos cargados</div></div>';
+  const R=D.objetivos; if(!R||!R.meses) return '<div class="card"><div class="empty">Sin objetivos cargados</div></div>';
+  const meses=objMeses(); if(!objMesSel||!R.meses[objMesSel]) objMesSel=R.mes&&R.meses[R.mes]?R.mes:meses[meses.length-1];
+  const O=R.meses[objMesSel];
   const esperado=O.diasHabiles?O.diasTranscurridos/O.diasHabiles:0;
-  const [y,m]=O.mes.split('-').map(Number);
   const fv=O.bloques.find(b=>b.clave==='fv'), merc=O.bloques.find(b=>b.clave==='merc');
   const objT=O.bloques.reduce((a,b)=>a+b.objPz,0), realT=O.bloques.reduce((a,b)=>a+b.realPz,0);
   return `
+  ${selectorMes('om', objMesSel, meses)}
   <div class="card">
-    <h2>Objetivo ${MESES[m-1]} ${y} · ${esc(O.producto.nombre)} · al ${fecha(O.hasta)}</h2>
+    <h2>Objetivo ${mesNombre(objMesSel)} · ${esc(O.producto.nombre)}${O.cerrado?' · mes cerrado':' · al '+fecha(O.hasta)}</h2>
     <div class="desg">
       ${O.bloques.map(b=>`<div><span>${esc(b.nombre)}</span><b class="num">${fNum.format(Math.round(b.realPz))} / ${fNum.format(b.objPz)} pz</b></div>`).join('')}
       <div class="tot"><span>Total</span><b class="num">${fNum.format(Math.round(realT))} / ${fNum.format(objT)} pz</b></div>
     </div>
-    <div class="tip">${O.diasTranscurridos} de ${O.diasHabiles} días hábiles (L–S) transcurridos. La raya negra de cada barra marca dónde debería ir el avance al día de hoy. Piezas = facturas netas de notas de crédito.${O.mesObjetivo&&O.mesObjetivo!==O.mes?` <b>Ojo:</b> aún no hay objetivo cargado para este mes; se muestra el de ${O.mesObjetivo}.`:''}</div>
+    <div class="tip">${O.cerrado?`Mes completo (${O.diasHabiles} días hábiles L–S).`:`${O.diasTranscurridos} de ${O.diasHabiles} días hábiles (L–S) transcurridos. La raya negra de cada barra marca dónde debería ir el avance al día de hoy.`} Piezas = facturas netas de notas de crédito.${O.mesObjetivo&&O.mesObjetivo!==O.mes?` <b>Ojo:</b> no hay objetivo cargado para este mes; se usa el de ${mesNombre(O.mesObjetivo)}.`:''}</div>
   </div>
   ${fv?cardObj(fv,O,esperado):''}
   ${merc?cardObj(merc,O,esperado):''}
   ${(O.topClientes||[]).length?`<div class="card">
-    <h2>Top 10 clientes · cumplimiento Cotija</h2>
+    <h2>Top 10 clientes · cumplimiento Cotija · ${mesNombre(objMesSel)}</h2>
     <ul class="obp">${O.topClientes.map((c,i)=>`<li>
       <div class="hd"><b><span class="rk">${i+1}</span> ${esc(c.cliente)}</b>${pillCum(pctCum(c.realPz,c.objPz),esperado)}</div>
       ${barraObj(c.realPz,c.objPz,esperado)}
       <div class="sub">${fNum.format(Math.round(c.realKg))} kg · ${mxnC(c.realImp)}</div>
     </li>`).join('')}</ul>
-    <div class="tip">Ordenados por tamaño de objetivo. El objetivo por cliente sale del archivo de objetivos.</div>
+    <div class="tip">Ordenados por tamaño de objetivo.</div>
   </div>`:''}`;
 }
-function wireObj(){ document.querySelectorAll('#v-obj .obv li').forEach(li=>li.addEventListener('click',()=>li.classList.toggle('open'))); }
+function wireObj(){ wireSelector('om', objMeses(), ()=>objMesSel, m=>objMesSel=m, ()=>{ document.getElementById('v-obj').innerHTML=vObj(); wireObj(); }); }
 function render(){
   document.getElementById('upd').innerHTML=`Actualizado<br><b>${esc(D.generado)}</b>`;
-  document.getElementById('v-hoy').innerHTML=novedadesHTML()+vHoy(); wireNovedades();
+  document.getElementById('v-hoy').innerHTML=vHoy();
   document.getElementById('v-mes').innerHTML=vMes(); wireMes();
   document.getElementById('v-prod').innerHTML=vProd(); wireProd();
   document.getElementById('v-cli').innerHTML=vCli(); wireCli();
   document.getElementById('v-eq').innerHTML=vEq();
-  const hayO=!!(D.objetivos&&D.objetivos.bloques);
+  const hayO=!!(D.objetivos&&D.objetivos.meses);
   document.getElementById('nb-obj').style.display=hayO?'':'none';
   if(hayO){ document.getElementById('v-obj').innerHTML=vObj(); wireObj(); }
   const hayP=!!(D.presupuesto&&D.presupuesto.meses);
