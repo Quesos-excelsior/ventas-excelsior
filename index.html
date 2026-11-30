@@ -174,6 +174,34 @@ svg text{font-family:inherit}
 .chip{display:inline-block;background:var(--crema);border-radius:8px;padding:3px 8px;font-size:12px;color:var(--gris);margin:2px 4px 2px 0}
 .empty{color:var(--gris);font-size:14px;text-align:center;padding:20px}
 .tip{font-size:12px;color:var(--gris);margin-top:8px}
+.ob{margin:10px 0 2px}
+.ob .tr{position:relative;height:14px;border-radius:7px;background:var(--crema);overflow:visible}
+.ob .tr i{display:block;height:100%;border-radius:7px;background:var(--rojo)}
+.ob .tr i.ok{background:#2E7D32}
+.ob .tr em{position:absolute;top:-4px;width:2px;height:22px;background:#2b2b2b;border-radius:1px}
+.ob .lb{display:flex;justify-content:space-between;font-size:11px;color:var(--gris);margin-top:5px}
+.obp .ob{margin:8px 0 2px}.obp .ob .tr{height:10px}
+.obp{list-style:none;margin:0;padding:0}
+.obp li{padding:10px 0;border-bottom:1px solid #EADFCB}
+.obp .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.obp .hd b{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.obp .hd b .rk{display:inline-block;min-width:18px;color:var(--rojo);font-weight:900}
+.obp .hd span.sub{white-space:nowrap}
+.obv li{cursor:pointer}
+.obv .det{display:none;margin-top:8px;background:var(--crema);border-radius:10px;padding:4px 10px}
+.obv li.open .det{display:block}
+.obv .det div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #EADFCB;font-size:12px}
+.obv .det div:last-child{border-bottom:none}
+.obv .det div span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#2b2b2b}
+.obv .det div b{white-space:nowrap}
+.pill{display:inline-block;white-space:nowrap;flex:none;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:800;background:#FDECEA;color:#C62828}
+.pill.ok{background:#E8F5E9;color:#2E7D32}
+.pill.mid{background:#FFF4E0;color:#B26A00}
+.card.nov{border:2px solid var(--rojo);background:#FFF8F6}
+.card.nov h2{color:var(--rojo)}
+.card.nov ul{margin:6px 0 10px 18px;padding:0;font-size:13px;line-height:1.45}
+.card.nov li{margin:4px 0}
+.card.nov button{width:100%;border:0;border-radius:10px;padding:11px;background:var(--rojo);color:#fff;font:inherit;font-weight:800;font-size:14px}
 .desg{margin:6px 0 10px;border-top:1px solid #EADFCB}
 .desg div{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid #EADFCB;font-size:13px;color:var(--gris)}
 .desg div b{font-weight:600;color:#2b2b2b}
@@ -229,6 +257,7 @@ nav button.on{color:var(--rojo)}
     <section class="view" id="v-prod"></section>
     <section class="view" id="v-cli"></section>
     <section class="view" id="v-eq"></section>
+    <section class="view" id="v-obj"></section>
     <section class="view" id="v-pres"></section>
     <section class="view" id="v-pven"></section>
     <section class="view" id="v-pcos"></section>
@@ -241,6 +270,7 @@ nav button.on{color:var(--rojo)}
     <button data-v="prod"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Productos</button>
     <button data-v="cli"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 15.5a5 5 0 016.5 4.5"/></svg>Clientes</button>
     <button data-v="eq"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16V9M11 16V4M16 16v-6M21 16v-3"/></svg>Equipo</button>
+    <button data-v="obj" id="nb-obj"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Objetivos</button>
   </nav>
   <nav id="nav-p" style="display:none">
     <button class="on" data-v="pres"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>Resumen</button>
@@ -257,6 +287,23 @@ nav button.on{color:var(--rojo)}
 const ARCHIVO = 'datos.enc.json';           // generado por publicar_ventas.py
 const KEY_PIN = 'vx_pin';
 let D = null;
+// ---- Aviso de novedades: se muestra una sola vez por versión (hasta que el usuario lo cierra) ----
+const NOV_VERSION = '2026-11-30';
+const NOVEDADES = [
+  'Nueva pestaña <b>Objetivos</b>: avance del objetivo mensual de Cotija (Cedis, Mercantil y top 10 clientes).',
+  'En <b>Hoy</b>, <b>Ayer</b> y <b>Acumulado</b> ahora se ve la venta bruta, las notas de crédito y la venta neta por separado.',
+];
+function novedadesHTML(){
+  let visto=null; try{ visto=localStorage.getItem('vx_nov'); }catch(e){}
+  if(visto===NOV_VERSION||!NOVEDADES.length) return '';
+  return `<div class="card nov" id="nov"><h2>La app se actualizó</h2>
+    <ul>${NOVEDADES.map(n=>`<li>${n}</li>`).join('')}</ul>
+    <button id="nov-ok" type="button">Entendido</button></div>`;
+}
+function wireNovedades(){
+  const b=document.getElementById('nov-ok'); if(!b) return;
+  b.addEventListener('click',()=>{ try{ localStorage.setItem('vx_nov',NOV_VERSION); }catch(e){} const c=document.getElementById('nov'); if(c) c.remove(); });
+}
 
 // ---------- formato ----------
 const fMXN = new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
@@ -1051,13 +1098,67 @@ function wirePres(){
   document.querySelectorAll('#v-pres tr.r').forEach(tr=>tr.onclick=()=>{ document.querySelectorAll(`#v-pres tr.sub[data-sub="${tr.dataset.k}"]`).forEach(s=>s.style.display=s.style.display==='none'?'table-row':'none'); });
 }
 
+function pctCum(r,o){ return o>0 ? r/o : null; }
+function pillCum(p,e){ if(p==null) return '<span class="pill mid">s/obj</span>'; const ref=e==null?1:e; const c=p>=ref?'ok':p>=ref*0.8?'mid':''; return `<span class="pill ${c}">${fNum.format(Math.round(p*100))} %</span>`; }
+function barraObj(real,obj,esperado){
+  const p=obj>0?Math.min(1.3,real/obj):0, e=Math.min(1,esperado||0);
+  return `<div class="ob"><div class="tr"><i class="${p>=e?'ok':''}" style="width:${Math.min(100,p*100)}%"></i>${e>0?`<em style="left:${e*100}%"></em>`:''}</div>
+  <div class="lb"><span>${fNum.format(Math.round(real))} de ${fNum.format(Math.round(obj))} pz</span><span>${e>0?'esperado al día: '+fNum.format(Math.round(e*100))+' %':''}</span></div></div>`;
+}
+function cardObj(B, O, esperado){
+  const cum=pctCum(B.realPz,B.objPz), faltan=Math.max(0,B.objPz-B.realPz), diasRest=Math.max(0,O.diasHabiles-O.diasTranscurridos);
+  const ritmoAct=O.diasTranscurridos?B.realPz/O.diasTranscurridos:0, ritmoNec=diasRest?faltan/diasRest:0;
+  return `<div class="card">
+    <h2>${esc(B.nombre)} · objetivo ${fNum.format(B.objPz)} pz</h2>
+    <div class="big num" style="font-size:38px;color:${cum>=esperado?'#2E7D32':'var(--rojo)'}">${cum==null?'—':fNum.format(Math.round(cum*100))+' %'}</div>
+    <div class="sub">cumplimiento en piezas · esperado al día ${fNum.format(Math.round(esperado*100))} %</div>
+    ${barraObj(B.realPz,B.objPz,esperado)}
+    <div class="grid2" style="margin-top:12px">
+      <div class="kpi"><div class="v num">${fNum.format(Math.round(B.realKg))} kg</div><div class="l">kilos vendidos</div></div>
+      <div class="kpi"><div class="v num">${mxnC(B.realImp)}</div><div class="l">venta neta</div></div>
+      <div class="kpi"><div class="v num">${fNum1.format(ritmoAct)} pz/día</div><div class="l">ritmo actual</div></div>
+      <div class="kpi"><div class="v num ${ritmoNec>ritmoAct?'rojo':'verde'}">${diasRest?fNum1.format(ritmoNec)+' pz/día':'—'}</div><div class="l">ritmo necesario</div><div class="s">${diasRest?`faltan ${fNum.format(Math.round(faltan))} pz en ${diasRest} días hábiles`:'mes terminado'}</div></div>
+    </div>
+  </div>`;
+}
+function vObj(){
+  const O=D.objetivos; if(!O||!O.bloques) return '<div class="card"><div class="empty">Sin objetivos cargados</div></div>';
+  const esperado=O.diasHabiles?O.diasTranscurridos/O.diasHabiles:0;
+  const [y,m]=O.mes.split('-').map(Number);
+  const fv=O.bloques.find(b=>b.clave==='fv'), merc=O.bloques.find(b=>b.clave==='merc');
+  const objT=O.bloques.reduce((a,b)=>a+b.objPz,0), realT=O.bloques.reduce((a,b)=>a+b.realPz,0);
+  return `
+  <div class="card">
+    <h2>Objetivo ${MESES[m-1]} ${y} · ${esc(O.producto.nombre)} · al ${fecha(O.hasta)}</h2>
+    <div class="desg">
+      ${O.bloques.map(b=>`<div><span>${esc(b.nombre)}</span><b class="num">${fNum.format(Math.round(b.realPz))} / ${fNum.format(b.objPz)} pz</b></div>`).join('')}
+      <div class="tot"><span>Total</span><b class="num">${fNum.format(Math.round(realT))} / ${fNum.format(objT)} pz</b></div>
+    </div>
+    <div class="tip">${O.diasTranscurridos} de ${O.diasHabiles} días hábiles (L–S) transcurridos. La raya negra de cada barra marca dónde debería ir el avance al día de hoy. Piezas = facturas netas de notas de crédito.${O.mesObjetivo&&O.mesObjetivo!==O.mes?` <b>Ojo:</b> aún no hay objetivo cargado para este mes; se muestra el de ${O.mesObjetivo}.`:''}</div>
+  </div>
+  ${fv?cardObj(fv,O,esperado):''}
+  ${merc?cardObj(merc,O,esperado):''}
+  ${(O.topClientes||[]).length?`<div class="card">
+    <h2>Top 10 clientes · cumplimiento Cotija</h2>
+    <ul class="obp">${O.topClientes.map((c,i)=>`<li>
+      <div class="hd"><b><span class="rk">${i+1}</span> ${esc(c.cliente)}</b>${pillCum(pctCum(c.realPz,c.objPz),esperado)}</div>
+      ${barraObj(c.realPz,c.objPz,esperado)}
+      <div class="sub">${fNum.format(Math.round(c.realKg))} kg · ${mxnC(c.realImp)}</div>
+    </li>`).join('')}</ul>
+    <div class="tip">Ordenados por tamaño de objetivo. El objetivo por cliente sale del archivo de objetivos.</div>
+  </div>`:''}`;
+}
+function wireObj(){ document.querySelectorAll('#v-obj .obv li').forEach(li=>li.addEventListener('click',()=>li.classList.toggle('open'))); }
 function render(){
   document.getElementById('upd').innerHTML=`Actualizado<br><b>${esc(D.generado)}</b>`;
-  document.getElementById('v-hoy').innerHTML=vHoy();
+  document.getElementById('v-hoy').innerHTML=novedadesHTML()+vHoy(); wireNovedades();
   document.getElementById('v-mes').innerHTML=vMes(); wireMes();
   document.getElementById('v-prod').innerHTML=vProd(); wireProd();
   document.getElementById('v-cli').innerHTML=vCli(); wireCli();
   document.getElementById('v-eq').innerHTML=vEq();
+  const hayO=!!(D.objetivos&&D.objetivos.bloques);
+  document.getElementById('nb-obj').style.display=hayO?'':'none';
+  if(hayO){ document.getElementById('v-obj').innerHTML=vObj(); wireObj(); }
   const hayP=!!(D.presupuesto&&D.presupuesto.meses);
   document.getElementById('mi-ppto').style.display=hayP?'':'none';
   if(hayP){ document.getElementById('v-pres').innerHTML=vPres(); document.getElementById('v-pven').innerHTML=vPVen(); document.getElementById('v-pcos').innerHTML=vPCos(); document.getElementById('v-pgas').innerHTML=vPGas(); wirePres(); }
