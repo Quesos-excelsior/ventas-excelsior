@@ -202,8 +202,21 @@ svg text{font-family:inherit}
 .novf-box{background:var(--rojo);color:#fff;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35;text-align:center}
 .novf-box small{opacity:.8;font-size:11px}
 .novf-arrow{position:absolute;bottom:-10px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:10px solid var(--rojo)}
-nav button.pulso{color:var(--rojo);animation:pulso 1s ease-in-out infinite}
+#novf.abajo .novf-arrow{bottom:auto;top:-10px;border-top:none;border-bottom:10px solid var(--rojo)}
+#novf.abajo{animation-name:novfb}
+@keyframes novfb{from{transform:translateY(0)}to{transform:translateY(6px)}}
+nav button.pulso,#btn-menu.pulso{color:var(--rojo);animation:pulso 1s ease-in-out infinite}
 @keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+ul.rpl{list-style:none;margin:8px 0 0;padding:0}
+.rpl li{padding:10px 0;border-bottom:1px solid #EADFCB}
+.rpl .hd{display:flex;align-items:center;gap:8px}
+.rpl .hd .rk{width:22px;height:22px;border-radius:50%;background:var(--crema);color:var(--rojo);font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rpl .hd b:nth-child(2){flex:1;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpl .hd b.num{font-size:16px}
+.rpl .s{font-size:12px;color:var(--gris);margin:2px 0 4px 30px}
+.rpl .mini{margin-left:30px}
+.rpl .kv{display:flex;justify-content:space-between;gap:8px;margin:6px 0 0 30px;font-size:12px;color:var(--gris);flex-wrap:wrap}
+.rpl .kv b{color:#2b2b2b}
 #nov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .nov-box{background:#fff;border-radius:18px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center}
 .nov-ic{width:52px;height:52px;border-radius:50%;background:var(--rojo);color:#fff;font-size:28px;line-height:52px;margin:0 auto 10px;font-weight:900}
@@ -255,6 +268,7 @@ nav button.on{color:var(--rojo)}
     <div class="mh">Excelsior<small>Parroli · SAP Business One</small></div>
     <button class="mi on" data-m="ventas"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><span>Ventas</span><i>✓</i></button>
     <button class="mi" data-m="ppto" id="mi-ppto"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Presupuesto</span><i>✓</i></button>
+    <button class="mi" data-m="prod" id="mi-prod"><svg viewBox="0 0 24 24"><path d="M3 21V9l6 4V9l6 4V5l6 4v12z"/><path d="M8 21v-4h3v4M14 21v-4h3v4"/></svg><span>Producción</span><i>✓</i></button>
     <div class="msep"></div>
     <button class="mi" id="mi-ref"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg><span>Actualizar datos</span></button>
     <button class="mi" id="mi-salir"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg><span>Cerrar sesión</span></button>
@@ -268,6 +282,10 @@ nav button.on{color:var(--rojo)}
     <section class="view" id="v-eq"></section>
     <section class="view" id="v-obj"></section>
     <section class="view" id="v-pres"></section>
+    <section class="view" id="v-rhoy"></section>
+    <section class="view" id="v-rmes"></section>
+    <section class="view" id="v-rprod"></section>
+    <section class="view" id="v-rins"></section>
     <section class="view" id="v-pven"></section>
     <section class="view" id="v-pcos"></section>
     <section class="view" id="v-pgas"></section>
@@ -287,6 +305,12 @@ nav button.on{color:var(--rojo)}
     <button data-v="pcos"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12"/><path d="M4 14h16M10 20v-6M14 20v-6"/></svg>Costos</button>
     <button data-v="pgas"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Gastos</button>
   </nav>
+  <nav id="nav-r" style="display:none">
+    <button class="on" data-v="rhoy"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-6h6v6"/></svg>Diario</button>
+    <button data-v="rmes"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Mes</button>
+    <button data-v="rprod"><svg viewBox="0 0 24 24"><path d="M12 3l9 4.5v9L12 21l-9-4.5v-9z"/><path d="M12 12l9-4.5M12 12L3 7.5M12 12v9"/></svg>Productos</button>
+    <button data-v="rins"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/><path d="M7 15h10"/></svg>Insumos</button>
+  </nav>
 </div>
 
 <script>
@@ -297,10 +321,10 @@ const ARCHIVO = 'datos.enc.json';           // generado por publicar_ventas.py
 const KEY_PIN = 'vx_pin';
 let D = null;
 // ---- Aviso de novedades: ventana que se sobrepone a todo, una sola vez por versión ----
-const NOV_VERSION = '2026-11-30';
+const NOV_VERSION = '2026-12-09';
 const NOVEDADES = [
-  'Nueva pestaña <b>Objetivos</b>: avance del objetivo mensual de Cotija (Cedis, Mercantil y top 10 clientes), con selector de mes.',
-  'En <b>Hoy</b>, <b>Ayer</b> y <b>Acumulado</b> ahora se ve la venta bruta, las notas de crédito y la venta neta por separado.',
+  'Nuevo módulo <b>Producción</b> en el menú ☰: kilos, tinas, costo $/kg y rendimiento por día, semana y mes; por producto; insumos y desviaciones de receta.',
+  'Como SAP se captura con un día de desfase, la pestaña Diario muestra el <b>último día capturado</b>, no el de hoy.',
 ];
 function mostrarNovedades(){
   let visto=null; try{ visto=localStorage.getItem('vx_nov'); }catch(e){}
@@ -314,21 +338,22 @@ function mostrarNovedades(){
   document.getElementById('nov-ok').onclick=()=>{ try{ localStorage.setItem('vx_nov',NOV_VERSION); localStorage.setItem('vx_nov_flecha',NOV_VERSION); }catch(e){} el.remove(); document.body.style.overflow=''; mostrarFlecha(); };
 }
 // Globo con flecha señalando la pestaña nueva; se muestra una vez, cuando la barra de Ventas está visible
-const NOV_FLECHA = {sel:'#nb-obj', texto:'Aquí está la nueva pestaña <b>Objetivos</b>'};
+const NOV_FLECHA = {sel:'#btn-menu', texto:'El nuevo módulo <b>Producción</b> está en este menú'};
 function mostrarFlecha(){
   let pend=null; try{ pend=localStorage.getItem('vx_nov_flecha'); }catch(e){}
   if(pend!==NOV_VERSION||document.getElementById('novf')) return;
-  const btn=document.querySelector(NOV_FLECHA.sel); if(!btn||btn.offsetParent===null||modo!=='ventas') return;
-  const r=btn.getBoundingClientRect();
-  const g=document.createElement('div'); g.id='novf'; g.innerHTML=`<div class="novf-box">${NOV_FLECHA.texto}<br><small>toca para cerrar</small></div><div class="novf-arrow"></div>`;
+  const btn=document.querySelector(NOV_FLECHA.sel); if(!btn||btn.offsetParent===null) return;
+  const r=btn.getBoundingClientRect(); const arriba = r.top < window.innerHeight/2;   // botón en la parte alta: globo debajo
+  const g=document.createElement('div'); g.id='novf'; g.className=arriba?'abajo':'';
+  g.innerHTML=`<div class="novf-box">${NOV_FLECHA.texto}<br><small>toca para cerrar</small></div><div class="novf-arrow"></div>`;
   document.body.appendChild(g);
-  const cx=r.left+r.width/2; g.style.bottom=(window.innerHeight-r.top+6)+'px';
+  const cx=r.left+r.width/2;
+  if(arriba) g.style.top=(r.bottom+8)+'px'; else g.style.bottom=(window.innerHeight-r.top+6)+'px';
   const box=g.querySelector('.novf-box'); const w=Math.min(250,window.innerWidth-24); box.style.width=w+'px';
   let left=cx-w/2; left=Math.max(12,Math.min(left,window.innerWidth-w-12)); g.style.left=left+'px';
   g.querySelector('.novf-arrow').style.left=(cx-left-10)+'px';
   const fin=()=>{ try{ localStorage.removeItem('vx_nov_flecha'); }catch(e){} g.remove(); btn.classList.remove('pulso'); };
   btn.classList.add('pulso'); g.onclick=fin; btn.addEventListener('click',fin,{once:true}); setTimeout(fin,12000);
-
 }
 
 // ---------- formato ----------
@@ -447,14 +472,14 @@ const VIEWS_V=['hoy','mes','prod','cli','eq'], VIEWS_P=['pres','pven','pcos','pg
 function setModo(m){
   modo=m; try{localStorage.setItem('vx_modo',m);}catch(_){}
   document.querySelectorAll('#menu .mi[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  document.getElementById('brand-sub').textContent = m==='ppto' ? ('Presupuesto'+(D&&D.presupuesto?' '+D.presupuesto.anio:'')) : 'Ventas · Parroli';
-  document.querySelector('nav:not(#nav-p)').style.display = m==='ventas'?'':'none';
-  document.getElementById('nav-p').style.display = m==='ppto'?'':'none';
-  const navAct = m==='ventas' ? document.querySelector('nav:not(#nav-p) button.on') : document.querySelector('#nav-p button.on');
-  const v = navAct ? navAct.dataset.v : (m==='ventas'?'hoy':'pres');
+  document.getElementById('brand-sub').textContent = m==='ppto' ? ('Presupuesto'+(D&&D.presupuesto?' '+D.presupuesto.anio:'')) : m==='prod' ? 'Producción · Parroli' : 'Ventas · Parroli';
+  const navs={ventas:document.querySelector('nav:not(#nav-p):not(#nav-r)'), ppto:document.getElementById('nav-p'), prod:document.getElementById('nav-r')};
+  Object.entries(navs).forEach(([k,n])=>{ n.style.display = k===m?'':'none'; });
+  const navAct = navs[m].querySelector('button.on');
+  const v = navAct ? navAct.dataset.v : ({ventas:'hoy',ppto:'pres',prod:'rhoy'}[m]);
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   window.scrollTo({top:0});
-  if(m==='ventas') setTimeout(mostrarFlecha,250);
+  setTimeout(mostrarFlecha,250);
 }
 function menuAbrir(a){ document.body.classList.toggle('menu-open',a); }
 document.getElementById('btn-menu').onclick=()=>menuAbrir(true);
@@ -465,7 +490,7 @@ document.getElementById('mi-salir').onclick=()=>{ try{localStorage.removeItem(KE
 
 // ---------- gráficas SVG ----------
 let diaSel=null;
-function barras(serieAct, serieAnt, {alto=170, sel=null}={}){
+function barras(serieAct, serieAnt, {alto=170, sel=null, fmt=mxnC}={}){
   // serieAct/serieAnt: [{dia, venta}]; eje x = día del mes 1..31
   const W=520, H=alto, padL=8, padR=8, padT=14, padB=22;
   const dias=31, bw=(W-padL-padR)/dias;
@@ -485,7 +510,7 @@ function barras(serieAct, serieAnt, {alto=170, sel=null}={}){
   if(sel) out+=`<rect x="${padL+(sel-1)*bw}" y="${padT}" width="${bw}" height="${H-padT-padB}" fill="none" stroke="#7A0C12" stroke-width="1" rx="2"/>`;
   // eje
   for(let d=1;d<=dias;d+=5) out+=`<text x="${padL+(d-0.5)*bw}" y="${H-6}" font-size="11" fill="#7A6F66" text-anchor="middle">${d}</text>`;
-  out+=`<text x="${padL}" y="10" font-size="10" fill="#7A6F66">máx ${mxnC(max)}</text></svg>`;
+  out+=`<text x="${padL}" y="10" font-size="10" fill="#7A6F66">máx ${fmt(max)}</text></svg>`;
   return out;
 }
 function lineaMeses(meses){
@@ -1181,6 +1206,184 @@ function vObj(){
   </div>`:''}`;
 }
 function wireObj(){ wireSelector('om', objMeses(), ()=>objMesSel, m=>objMesSel=m, ()=>{ document.getElementById('v-obj').innerHTML=vObj(); wireObj(); }); }
+
+// ===================== PRODUCCIÓN =====================
+const lt = v => fNum.format(Math.round(v||0))+' L';
+const kgT = v => (v>=10000? fNum1.format(v/1000)+' t' : fNum.format(Math.round(v||0))+' kg');
+function deltaInv(act, ant, opts={}){ // para costos: bajar es bueno
+  if(!ant||act==null) return `<span class="delta eq${opts.small?' sm':''}">sin comparativo</span>`;
+  const d=(act-ant)/Math.abs(ant); const cls=d>0.005?'dn':d<-0.005?'up':'eq';
+  const arrow=d>0.005?'▲':d<-0.005?'▼':'●';
+  return `<span class="delta ${cls}${opts.small?' sm':''}">${arrow} ${fNum1.format(Math.abs(d)*100)} %</span>`;
+}
+function rMeses(){ return Object.keys((D.produccion&&D.produccion.meses)||{}).sort(); }
+let rMesSel=null, rMesBar=null, rDiaSel=null;
+function rProdLista(items, {vs=null, ant=true}={}){
+  if(!items||!items.length) return '<div class="empty">Sin producción</div>';
+  const mx=Math.max(...items.map(i=>i.kg));
+  const pillR=(a,b)=>a&&b?`<span class="delta sm ${a<=b?'up':'dn'}">${a<=b?'▼':'▲'} vs ${fNum1.format(b)}</span>`:'';
+  return `<ul class="rpl">`+items.map((it,i)=>`
+    <li><div class="hd"><span class="rk">${i+1}</span><b>${esc(it.nombre)}</b><b class="num">${kg(it.kg)}</b></div>
+      <div class="s">${it.tinas} tinas · ${it.ordenes} órd.${it.pesoProm?' · '+fNum1.format(it.pesoProm)+' kg/pza':''}</div>
+      <div class="mini"><i style="width:${Math.max(2,it.kg/mx*100)}%"></i></div>
+      <div class="kv"><span>Costo <b>${it.costoKg!=null?'$'+fNum1.format(it.costoKg)+'/kg':'—'}</b> ${ant&&it.costoKgAnt?deltaInv(it.costoKg,it.costoKgAnt,{small:true}):''}</span>
+        <span>${it.rend?'Rend. <b>'+fNum1.format(it.rend)+' L/kg</b> '+(ant?pillR(it.rend,it.rendAnt):''):''}</span></div>
+    </li>`).join('')+`</ul>${vs&&ant?`<div class="sub" style="margin-top:6px">Comparativos vs ${vs}.</div>`:''}`;
+}
+function rCardDia(t, b, leche){
+  const hay=b&&b.kg>0;
+  return `<div class="card">
+    <h2>${t}</h2>
+    ${hay?`<div class="big num">${kg(b.kg)}</div>
+    <div class="sub">${b.tinas} tinas · ${b.ordenes} órdenes cerradas${leche?' · leche comprada '+lt(leche):''}</div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="kpi"><div class="v num">$${fNum1.format(b.costoKg||0)}</div><div class="l">costo $/kg</div></div>
+      <div class="kpi"><div class="v num">${b.rend?fNum1.format(b.rend)+' L/kg':'—'}</div><div class="l">rendimiento</div></div>
+    </div>
+    ${rProdLista(b.productos,{ant:false})}`
+    :`<div class="big" style="font-size:24px;color:var(--gris)">Sin órdenes cerradas</div><div class="sub">${leche?'Leche comprada: '+lt(leche):'Las órdenes aparecen cuando Planta las cierra en SAP.'}</div>`}
+  </div>`;
+}
+function vRHoy(){
+  const R=D.produccion; if(!R) return '<div class="card"><div class="empty">Sin datos de producción</div></div>';
+  const m=R.mes, c=R.mesAntMismoCorte, mesAct=R.hoy.slice(0,7);
+  const dias=Object.entries((R.meses[mesAct]||{}).dias||{}).map(([f,v])=>({dia:Number(f.slice(8)),venta:v}));
+  const ymA=ymAnt(mesAct); const diasAnt=Object.entries((R.meses[ymA]||{}).dias||{}).map(([f,v])=>({dia:Number(f.slice(8)),venta:v}));
+  const dSel=rDiaSel&&dias.find(x=>x.dia===rDiaSel);
+  const S=R.semana, SA=R.semanaAnt, EP=R.enProceso||{};
+  const fcorta=iso=>{ const [y,mo,d]=iso.split('-').map(Number); return d+' '+MES3[mo-1]; };
+  return `
+  <div class="card" style="padding:12px 16px;background:#FFF8EC;border:1px solid #EAD9B0">
+    <div class="sub" style="margin:0"><b>Capturado en SAP hasta el ${fecha(R.ultimoDia)}</b>${R.diasSinCaptura>0?` (hace ${R.diasSinCaptura} día${R.diasSinCaptura>1?'s':''})`:''}. Planta cierra las órdenes al día siguiente y las del fin de semana el lunes, por eso aquí se muestra el último día capturado, no el de hoy.</div>
+  </div>
+  ${EP.ordenes?`<div class="card">
+    <h2>En proceso · órdenes abiertas en SAP</h2>
+    <div class="big num" style="color:#2E7D32">${EP.ordenes} órdenes</div>
+    <div class="sub">${EP.productos.map(p=>esc(p.nombre)+' '+p.ordenes).join(' · ')}${EP.desde?' · del '+fcorta(EP.desde)+(EP.hasta&&EP.hasta!==EP.desde?' al '+fcorta(EP.hasta):''):''}</div>
+    <div class="tip">Órdenes liberadas que Planta aún no cierra. Los kilos aparecen hasta que se cierran.</div>
+  </div>`:''}
+  ${rCardDia('Último día capturado · '+fecha(R.ultimoDia), R.dia, R.lecheHoy)}
+  ${rCardDia('Día anterior · '+fecha(R.ayer.fecha), R.ayer, R.lecheAyer)}
+  <div class="card">
+    <h2>Semana en curso · lun ${fcorta(S.desde)} al ${DIAS[new Date(S.hasta+'T12:00').getDay()].slice(0,3)} ${fcorta(S.hasta)}</h2>
+    <div class="big num">${kg(S.kg)}</div>
+    <div class="sub">${delta(S.kg,SA.kg)} vs semana pasada al mismo día (${kg(SA.kg)}) · semana pasada completa ${kg(R.semanaAntCompleta.kg)}</div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="kpi"><div class="v num">${S.tinas}</div><div class="l">tinas</div><div class="s">${S.ordenes} órdenes · sem. pasada ${SA.tinas}</div></div>
+      <div class="kpi"><div class="v num">$${fNum1.format(S.costoKg||0)}</div><div class="l">costo $/kg</div><div class="s">${deltaInv(S.costoKg,SA.costoKg,{small:true})} vs $${fNum1.format(SA.costoKg||0)}</div></div>
+      <div class="kpi"><div class="v num">${S.rend?fNum1.format(S.rend)+' L/kg':'—'}</div><div class="l">rendimiento</div><div class="s">${SA.rend?'sem. pasada '+fNum1.format(SA.rend):''}</div></div>
+      <div class="kpi"><div class="v num">${fNum.format(Math.round(S.kg/Math.max(1,Object.keys(S.dias||{}).length)))} kg</div><div class="l">por día producido</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Acumulado ${mesNombre(mesAct)} · al ${fcorta(R.ultimoDia)}</h2>
+    <div class="big num">${kg(m.kg)}</div>
+    <div class="sub">${delta(m.kg,c.kg)} vs ${mesCortoAnio(ymA)} al mismo día (${kg(c.kg)})</div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="kpi"><div class="v num">${m.tinas}</div><div class="l">tinas</div><div class="s">${m.ordenes} órdenes</div></div>
+      <div class="kpi"><div class="v num">${fNum.format(Math.round(m.kg/Math.max(1,Object.keys((R.meses[mesAct]||{}).dias||{}).length)))} kg</div><div class="l">por día producido</div></div>
+      <div class="kpi"><div class="v num">$${fNum1.format(m.costoKg||0)}</div><div class="l">costo $/kg</div><div class="s">${deltaInv(m.costoKg,c.costoKg,{small:true})} vs $${fNum1.format(c.costoKg||0)}</div></div>
+      <div class="kpi"><div class="v num">${m.rend?fNum1.format(m.rend)+' L/kg':'—'}</div><div class="l">rendimiento</div><div class="s">${c.rend?'mes ant. '+fNum1.format(c.rend):''}</div></div>
+    </div>
+    <h2 style="margin-top:14px">Kilos por día · ${mesNombre(mesAct)}</h2>
+    <div id="rbar">${barras(dias, diasAnt, {sel:rDiaSel, fmt:kgT})}</div>
+    <div class="sub">${dSel?`<b>Día ${dSel.dia}:</b> ${kg(dSel.venta)}`:'Toca una barra para ver el día. Beige = mismo día del mes anterior.'}</div>
+    <h2 style="margin-top:14px">Por producto · vs ${mesCortoAnio(ymA)} al mismo día</h2>
+    ${rProdLista(m.productos,{vs:mesCortoAnio(ymA)})}
+    <div class="tip">Costo = insumos consumidos según SAP (sin mano de obra ni gastos de planta). Rendimiento = litros equivalentes de leche (entera + polvo×10 + grasa×1) ÷ kg producidos. Solo cuentan órdenes cerradas; no se incluyen intermedios (requesón, reproceso, pasta).</div>
+  </div>`;
+}
+function wireRHoy(){
+  document.querySelectorAll('#rbar rect.hit').forEach(r=>r.addEventListener('click',()=>{ const d=Number(r.dataset.d); rDiaSel=rDiaSel===d?null:d; document.getElementById('v-rhoy').innerHTML=vRHoy(); wireRHoy(); }));
+}
+function rItems(){ const R=D.produccion; return rMeses().map(m=>({mes:m,parcial:!R.meses[m].cerrado,real:R.meses[m]})); }
+function vRMes(){
+  const R=D.produccion; if(!R) return '';
+  const items=rItems(); const sel=rMesBar||items[items.length-1].mes; const b=R.meses[sel];
+  const cot=items.map(it=>({mes:it.mes,parcial:it.parcial,real:{r:(it.real.productos.find(p=>p.codigo==='PP0002')||{}).rend||null}}));
+  return `
+  <div class="card">
+    <h2>Kilos producidos por mes · ${items[0].mes.slice(0,4)}</h2>
+    <div id="rbm">${barrasPR(items,{clave:'kg',fmt:v=>fNum.format(Math.round(v/1000))+'t',getPlan:()=>null,getReal:it=>it.real.kg})}</div>
+    <div class="desg">
+      <div><span><b>${mesNombre(sel)}</b>${b.cerrado?'':' · en curso'}</span><b class="num">${kg(b.kg)}</b></div>
+      <div><span>Tinas · órdenes</span><b class="num">${b.tinas} · ${b.ordenes}</b></div>
+      <div><span>Costo de insumos (MXN)</span><b class="num">${mxnC(b.costo)}</b></div>
+      <div><span>Costo $/kg</span><b class="num">$${fNum1.format(b.costoKg||0)}</b></div>
+      <div><span>Rendimiento (todos los quesos)</span><b class="num">${b.rend?fNum1.format(b.rend)+' L/kg':'—'}</b></div>
+      ${b.lecheComprada?`<div><span>Leche comprada</span><b class="num">${lt(b.lecheComprada)}</b></div>`:''}
+    </div>
+    <div class="tip">Toca una barra para ver su detalle.</div>
+  </div>
+  <div class="card">
+    <h2>Costo $/kg por mes</h2>
+    ${lineasPR(items,{clave:'costoKg',getPlan:()=>null,getReal:it=>it.real.costoKg,fmt:v=>'$'+fNum1.format(v)})}
+    <div class="tip">Promedio de todos los productos; sube o baja también por la mezcla (más Criollo o Cotija Especial = más caro).</div>
+  </div>
+  <div class="card">
+    <h2>Rendimiento Cotija 37/63 · L/kg por mes</h2>
+    ${lineasPR(cot,{clave:'r',getPlan:()=>null,getReal:it=>it.real.r,fmt:v=>fNum1.format(v)})}
+    <div class="tip">Menos litros por kilo = mejor rendimiento. Se mide sobre kg planeados de la orden (no sobre peso de venta).</div>
+  </div>`;
+}
+function wireRMes(){
+  const items=rItems();
+  document.querySelectorAll('#rbm rect').forEach((r,i)=>{ r.style.cursor='pointer'; r.addEventListener('click',()=>{ const idx=Math.floor(i); }); });
+  // barrasPR no trae data-m: usamos la posición x
+  const svg=document.querySelector('#rbm svg'); if(!svg) return;
+  svg.addEventListener('click',e=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    const i=Math.min(11,Math.max(0,Math.floor((p.x-6)/((520-12)/12)))); const m=items.find(it=>Number(it.mes.slice(5))===i+1); if(!m) return;
+    rMesBar=m.mes; document.getElementById('v-rmes').innerHTML=vRMes(); wireRMes(); });
+}
+function vRProd(){
+  const R=D.produccion; if(!R) return '';
+  const meses=rMeses(); if(!rMesSel||!R.meses[rMesSel]) rMesSel=meses[meses.length-1];
+  const b=R.meses[rMesSel]; const vs=mesAntDe(rMesSel);
+  return `
+  ${selectorMes('rpm', rMesSel, meses)}
+  <div class="card">
+    <h2>Producción por producto · ${mesNombre(rMesSel)}</h2>
+    <div class="sub">${kg(b.kg)} en ${b.tinas} tinas · ${b.ordenes} órdenes${b.cerrado?'':' · mes en curso'}</div>
+    ${rProdLista(b.productos,{vs})}
+    <div class="tip">Flechas verdes = el costo por kilo o el rendimiento mejoraron contra ${vs}. El peso por pieza es del producto solo, no se promedia entre productos.</div>
+  </div>`;
+}
+function wireRProd(){ wireSelector('rpm', rMeses(), ()=>rMesSel, m=>rMesSel=m, ()=>{ document.getElementById('v-rprod').innerHTML=vRProd(); wireRProd(); }); }
+let rInsSel=null;
+function vRIns(){
+  const R=D.produccion; if(!R) return '';
+  const meses=rMeses(); if(!rInsSel||!R.meses[rInsSel]) rInsSel=meses[meses.length-1];
+  const b=R.meses[rInsSel]; const ins=b.insumos||[], dv=b.desviaciones||[];
+  const mx=Math.max(1,...ins.map(i=>i.costo));
+  const leche=ins.find(i=>i.codigo==='MP0018');
+  return `
+  ${selectorMes('rim', rInsSel, meses)}
+  <div class="card">
+    <h2>Leche · ${mesNombre(rInsSel)}</h2>
+    <div class="grid2">
+      <div class="kpi"><div class="v num">${b.lecheComprada?lt(b.lecheComprada):'—'}</div><div class="l">comprada</div>${b.lecheDias?`<div class="s">${fNum.format(Math.round(b.lecheComprada/b.lecheDias))} L/día · ${b.lecheDias} días</div>`:''}</div>
+      <div class="kpi"><div class="v num">${leche?lt(leche.consumo):'—'}</div><div class="l">consumida en órdenes</div>${leche?`<div class="s">${mxnC(leche.costo)}</div>`:''}</div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Insumos consumidos · top por costo</h2>
+    <ul class="list">${ins.map((it,i)=>`<li><span class="rk">${i+1}</span>
+      <div class="nm"><b>${esc(it.nombre)}</b><span>${it.consumo!=null?fNum.format(Math.round(it.consumo))+' '+(it.um==='KGM'?'kg':it.um==='LT'?'L':esc(it.um)):''}</span>
+        <div class="mini"><i style="width:${Math.max(2,it.costo/mx*100)}%"></i></div></div>
+      <div class="amt"><b class="num">${mxnC(it.costo)}</b><span>${pct(it.pct)} del costo</span></div></li>`).join('')}</ul>
+    <div class="sub" style="margin-top:8px">Total insumos del mes: <b>${mxnC(b.costo)}</b> MXN</div>
+  </div>
+  <div class="card">
+    <h2>Desviaciones de receta · consumido vs requerido</h2>
+    ${dv.length?`<ul class="list">${dv.map((d,i)=>`<li>
+      <div class="nm"><b>${esc(d.insumo)}</b><span>${esc(d.producto)} · requerido ${fNum.format(Math.round(d.req))} · consumido ${fNum.format(Math.round(d.cons))} ${d.um==='KGM'?'kg':d.um==='LT'?'L':''}</span></div>
+      <div class="amt"><b class="num" style="color:${d.pct>0?'#C62828':'#2E7D32'}">${d.pct>0?'+':''}${fNum1.format(d.pct*100)} %</b><span class="pill ${d.nivel==='critico'?'':'mid'}">${d.nivel==='critico'?'✖ crítico':'⚠ revisar'}</span></div></li>`).join('')}</ul>`
+      :'<div class="empty">Todo dentro de ±2 % de la receta</div>'}
+    <div class="tip">Acumulado del mes por producto e insumo. ⚠ más de 2 %, ✖ más de 5 % (mismo criterio que el reporte de Primera Producción). Consumo de más = sobrecosto; de menos = revisar si la receta se respetó.</div>
+  </div>`;
+}
+function wireRIns(){ wireSelector('rim', rMeses(), ()=>rInsSel, m=>rInsSel=m, ()=>{ document.getElementById('v-rins').innerHTML=vRIns(); wireRIns(); }); }
+
 function render(){
   document.getElementById('upd').innerHTML=`Actualizado<br><b>${esc(D.generado)}</b>`;
   document.getElementById('v-hoy').innerHTML=vHoy();
@@ -1194,8 +1397,12 @@ function render(){
   const hayP=!!(D.presupuesto&&D.presupuesto.meses);
   document.getElementById('mi-ppto').style.display=hayP?'':'none';
   if(hayP){ document.getElementById('v-pres').innerHTML=vPres(); document.getElementById('v-pven').innerHTML=vPVen(); document.getElementById('v-pcos').innerHTML=vPCos(); document.getElementById('v-pgas').innerHTML=vPGas(); wirePres(); }
+  const hayR=!!(D.produccion&&D.produccion.meses);
+  document.getElementById('mi-prod').style.display=hayR?'':'none';
+  if(hayR){ document.getElementById('v-rhoy').innerHTML=vRHoy(); wireRHoy(); document.getElementById('v-rmes').innerHTML=vRMes(); wireRMes(); document.getElementById('v-rprod').innerHTML=vRProd(); wireRProd(); document.getElementById('v-rins').innerHTML=vRIns(); wireRIns(); }
   let m='ventas'; try{ m=localStorage.getItem('vx_modo')||'ventas'; }catch(_){}
-  setModo(hayP?m:'ventas');
+  if(m==='ppto'&&!hayP) m='ventas'; if(m==='prod'&&!hayR) m='ventas';
+  setModo(m);
 }
 
 // service worker (solo si está servido por https o localhost)
